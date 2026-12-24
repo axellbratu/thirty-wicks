@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Thirty Wicks</title>
+<meta name="claude:search" content="Thirty Wicks is an incremental RPG drawn like a 16-bit console JRPG. A run gives you a candle with 30 wicks and every fight burns one, so you pick monsters on an open map and try to reach the highest level before the light goes out. Fights play automatically and levels climb into the millions. A hub town has shops, quests, hints and a guild whose ranks open new roads, and gear, charms, pets and skills carry over. You pick a kind of candle for each run and boons as the wax drips, the night closes in as the flame burns low, and an original chiptune soundtrack follows you. An inflation RPG, auto-battler and roguelite in one.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120c22;--line:#7c6684;--ink:#fbf3e2;--dim:#c4b4cc;--wax:#ffd062;--hot:#ff7a5c;--ok:#a4e89c;--k:#0e0818;--win:linear-gradient(#382a56,#140e2a)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 DotGothic16,Verdana,sans-serif;text-shadow:1px 1px 0 var(--k);overflow:hidden}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:400}
+h2{font-size:25px}h3{font-size:19px;color:var(--wax)}
+b{font-weight:400;color:#fff}
+p{margin:0}
+button{font:inherit;text-shadow:inherit;color:var(--ink);background:#2a1f44;border:2px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer}
+button b{color:inherit}
+button:hover:not(:disabled){border-color:#f0dcae;background:#44305c}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true],button.go{background:#6c3c34;border-color:#f0dcae;color:var(--wax)}
+button.go::before{content:"\25B6\00A0"}
+:focus-visible{outline:3px solid var(--wax);outline-offset:1px}
+#panel,#foe,#talk,#toasts div{background:var(--win);border:3px solid #f0dcae;border-radius:8px;box-shadow:0 0 0 1px var(--k),inset 0 0 0 1px #6c4c50}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 380px}
+#stage{position:relative;overflow:hidden;background:var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#side{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+#tabs{display:flex}
+#tabs button{flex:1;padding:4px 2px;border:0;border-radius:0;background:none;font-size:15px;color:var(--dim);position:relative}
+#tabs button[aria-pressed=true]{background:#4c2c38;color:var(--wax)}
+#tabs .dot{position:absolute;top:6px;right:5px;width:8px;height:8px;background:var(--hot)}
+#panel{position:relative;flex:1;overflow-y:auto;padding:16px;margin:2px;display:grid;gap:14px;align-content:start}
+#hud{position:absolute;inset:12px 12px auto 14px;pointer-events:none;text-shadow:0 2px 0 var(--k),2px 0 0 var(--k),-2px 0 0 var(--k),0 -2px 0 var(--k)}
+#lv{font-size:clamp(28px,5vw,42px);line-height:1.1}
+#coins{color:var(--wax);font-size:17px}
+#track{font-size:14px;margin-top:4px;line-height:1.4}
+#talk::before,#panel::before{content:'';grid-column:1/-1;position:absolute;left:14px;right:14px;top:0;height:12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23f0dcae' d='M0 0h96v2H0zM8 2h6v6H8zM10 8h2v2h-2zM30 2h4v3h-4zM52 2h6v8h-6zM54 10h2v2h-2zM76 2h4v5h-4z'/%3E%3Cpath fill='%23b08c60' d='M12 2h2v6h-2zM32 2h2v3h-2zM56 2h2v8h-2zM78 2h2v5h-2z'/%3E%3C/svg%3E")}
+#talk{position:absolute;max-height:calc(100% - 20px);overflow-y:auto;left:10px;right:10px;bottom:10px;margin:auto;max-width:640px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;z-index:4}#talk[hidden]{display:none}#talk .s{background:#120c22;border:2px solid var(--line);border-radius:6px}#talk .g{flex:1;display:grid;gap:8px}.hot2{color:var(--wax)}
+.stats{display:grid;gap:6px}.stats>div{display:flex;gap:10px;align-items:center;background:#0c081870;border:1px solid var(--line);border-radius:6px;padding:6px 6px 6px 10px;line-height:1.25}.stats .g{flex:1}.stats .tag{color:var(--wax);width:32px}.stats .v{text-align:right;font-size:18px}.stats button{font-size:22px;padding:0;width:48px}
+#candle{position:absolute;left:10px;bottom:12px;width:46px;height:min(46%,300px);pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+#wax{width:22px;background:linear-gradient(90deg,#fffaf0 0 25%,#f4e0b0 25% 65%,#c89c60 65%);box-shadow:0 0 0 2px var(--k);transition:height .5s;border-radius:2px 5px 0 0}
+#flame{width:12px;height:20px;background:radial-gradient(circle at 50% 72%,#fff7c4 0 25%,#ffc04d 26% 55%,#ff6a3c 56%);border-radius:50% 50% 46% 46%/70% 70% 32% 32%;margin-bottom:4px;animation:f .7s infinite alternate steps(3)}
+@keyframes f{to{transform:scale(.88,1.16) rotate(3deg)}}
+#flame.low{height:16px;width:10px}#flame.gut{height:11px;width:8px;opacity:.8}#flame.both{height:27px;width:15px;box-shadow:0 0 16px #ff8a3c}
+#both{position:absolute;right:10px;top:10px}#both[hidden]{display:none}#both[aria-pressed=true]{box-shadow:0 0 18px #ff7a3c90}
+#talk .wrap button{text-align:left}
+#dish{width:44px;height:27px;background:linear-gradient(#d8a448,#80501c);box-shadow:0 0 0 2px var(--k),inset 0 2px #ffdc80;border-radius:3px 3px 10px 10px;font-size:17px;display:grid;place-items:center;flex:none;z-index:1}
+#foe{position:absolute;right:10px;bottom:10px;left:66px;margin-left:auto;max-width:340px;padding:9px 13px;pointer-events:none}
+#foe b{font-size:18px}
+#foe .odds{height:10px;background:#28204c;border:1px solid #fff;margin-top:6px}#foe .odds i{display:block;height:100%}
+#toasts{position:absolute;top:96px;left:12px;right:12px;display:grid;gap:6px;justify-items:center;pointer-events:none}
+#toasts div{padding:6px 14px;max-width:440px;text-align:center}
+#spd{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+#spd button{min-width:44px;padding:4px 10px}
+#camp{position:absolute;inset:0;overflow-y:auto;display:grid;align-content:end;justify-items:start;gap:14px;padding:24px max(20px,5%) 26px;background:linear-gradient(#0c081600 25%,#0c0816d8 72%)}
+#camp[hidden],#foe[hidden],#spd[hidden]{display:none}
+#camp h1{font-size:clamp(46px,9vw,84px);background:linear-gradient(#fffbe4 22%,#ffcf6a 55%,#c04a30);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(2px 0 var(--k)) drop-shadow(-2px 0 var(--k)) drop-shadow(0 3px var(--k)) drop-shadow(0 -2px var(--k))}
+#camp p{max-width:52ch}
+#heroes{display:flex;flex-wrap:wrap;gap:8px}
+#heroes button{display:flex;gap:10px;align-items:center;text-align:left;font-size:14px;width:206px;line-height:1.25}
+canvas.s{image-rendering:pixelated;flex:none}
+.res{display:flex;flex-wrap:wrap;gap:8px 28px}.res b{display:block;font-size:28px;line-height:1.2}
+.row{display:flex;align-items:center;gap:10px}.row>.g{flex:1}
+.card{background:#0c081870;border:1px solid var(--line);padding:10px 12px;border-radius:6px;display:grid;gap:8px}
+.card.row{display:flex}.dim{color:var(--dim);font-size:14px}[aria-pressed=true] .dim{color:inherit}.ok{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.grid button{display:grid;justify-items:center;gap:2px;padding:8px 4px;font-size:14px;line-height:1.2;align-content:start}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+textarea{width:100%;height:74px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:4px;font-size:16px;padding:8px}
+.worn{display:grid;grid-template-columns:72px repeat(4,minmax(0,62px));gap:6px;align-items:center}.worn>canvas{grid-row:span 2;align-self:end}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,62px);gap:6px}
+.tile{position:relative;height:62px;padding:0;display:grid;place-items:center;background:#0c081880}.tile i{position:absolute;right:4px;bottom:0;font-style:normal;font-size:14px;line-height:1.2;text-shadow:1px 1px 0 var(--k),-1px 0 0 var(--k),0 -1px 0 var(--k)}
+.tile[data-on]{border-color:var(--wax);box-shadow:0 0 0 2px var(--wax)}.bare{border:2px dashed #7c668480;border-radius:6px;font-size:13px;line-height:1.1;text-align:center;color:var(--dim)}
+#about{align-items:flex-start;position:sticky;top:0;z-index:1;background:#1c1434;border-color:#f0dcae}
+.vol{display:flex;align-items:center;gap:12px}.vol span{width:62px}.vol input{flex:1;height:44px;margin:0;accent-color:var(--wax);cursor:pointer}.vol output{width:48px;text-align:right}
+#about .g{min-height:134px;align-content:start;display:grid;gap:4px;justify-items:start}
+#mini{filter:brightness(.8) saturate(.9);width:100%;max-width:420px;image-rendering:pixelated;display:block;border:2px solid var(--ink);border-radius:4px}
+#x{display:none}
+@media(max-width:860px){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+#panel{display:none}#tabs{order:2;padding-bottom:env(safe-area-inset-bottom)}
+#side:not(.open) #tabs button{background:none;color:var(--dim)}
+#side.open #panel{display:grid;position:absolute;left:0;right:0;bottom:44px;top:22%;z-index:5;grid-template-columns:minmax(0,1fr)}
+#side.open #x{display:block;justify-self:end;margin-bottom:-58px;z-index:1}
+#heroes button{width:calc(50% - 4px)}}
+@media(prefers-reduced-motion:reduce){#flame{animation:none}#wax{transition:none}}
+</style></head><body>
+<div id="app">
+<main id="stage">
+<canvas id="cv" tabindex="0" aria-label="The world. Move with the arrow keys or WASD, or drag with a finger. Walk into a monster to fight it."></canvas>
+<div id="hud"><div><div id="lv" class="px">Lv 1</div><div id="coins"></div><div id="track"></div></div></div>
+<div id="candle"><div id="flame"></div><div id="wax"></div><div id="dish" class="px"></div></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="foe" hidden></div>
+<div id="spd" hidden><button data-a="speed" id="spb">1x</button><button data-a="skip" id="skip">Skip</button></div>
+<button id="both" data-a="both" title="Shortcut: B" hidden>Burn both ends</button>
+<div id="talk" role="dialog" aria-label="Conversation" hidden></div>
+<section id="camp"></section>
+</main>
+<aside id="side"><nav id="tabs" aria-label="Menus"></nav><div id="panel"></div></aside>
+</div>
+<script src="map.js"></script><script src="rules.js"></script>
+<script src="art.js"></script><script src="beasts.js"></script>
+<script src="music.js"></script>
+<script src="game.js"></script>
+</body></html>

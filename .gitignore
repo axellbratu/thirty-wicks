@@ -1,0 +1,10 @@
+# Only the game itself is published. The map file and tools stay on this computer.
+/*
+!/.gitignore
+!/index.html
+!/map.js
+!/rules.js
+!/art.js
+!/beasts.js
+!/music.js
+!/game.js
